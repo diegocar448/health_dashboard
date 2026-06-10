@@ -1,0 +1,107 @@
+# =============================================================================
+# Health Dashboard MVP — Orquestração de containers
+# -----------------------------------------------------------------------------
+# Sobe TODA a stack de backend com um único comando:
+#
+#     docker compose up --build
+#
+# Serviços:
+#   - db   : PostgreSQL 16 (persistência)
+#   - app  : PHP-FPM 8.4 rodando o Laravel 13 (lógica da aplicação)
+#   - web  : Nginx, ponto de entrada HTTP exposto na porta 9000 do host
+#
+# A API fica acessível em:  http://localhost:9000
+#
+# Observação: o app mobile (Expo) roda fora do Docker (no host), pois precisa
+# de acesso ao Metro bundler / dispositivo. Veja /mobile e doc/SETUP.md.
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Banco de dados
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: health_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: health_dashboard
+      POSTGRES_USER: health
+      POSTGRES_PASSWORD: secret
+    ports:
+      # Publica o Postgres para ferramentas externas no HOST (ex.: DBeaver).
+      # host:container — use 5433 no host para evitar conflito com um Postgres
+      # local já rodando na 5432. Dentro da rede Docker, o app continua usando
+      # host "db" na porta 5432 (não confundir com esta porta de host).
+      - "5433:5432"
+    volumes:
+      # Persiste os dados entre reinicializações dos containers.
+      - db_data:/var/lib/postgresql/data
+    # Healthcheck: o serviço "app" só inicia migrations quando o banco aceitar
+    # conexões (evita corrida de inicialização).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U health -d health_dashboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - health_net
+
+  # ---------------------------------------------------------------------------
+  # Backend (PHP-FPM + Laravel)
+  # ---------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: health_app
+    restart: unless-stopped
+    # Lê a configuração da aplicação (inclui ANTHROPIC_API_KEY) do .env do Laravel.
+    env_file:
+      - ./backend/.env
+    environment:
+      # Garante o host correto do banco dentro da rede do compose,
+      # independentemente do valor presente no .env.
+      DB_HOST: db
+      DB_PORT: 5432
+    volumes:
+      # Monta o código para hot-reload em desenvolvimento.
+      - ./backend:/var/www/html
+      # Mantém o vendor/ do container (evita sobreposição por mount em alguns SOs).
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - health_net
+
+  # ---------------------------------------------------------------------------
+  # Servidor web (Nginx) — exposto na porta 9000
+  # ---------------------------------------------------------------------------
+  web:
+    image: nginx:1.27-alpine
+    container_name: health_web
+    restart: unless-stopped
+    ports:
+      # host:container — a aplicação fica em http://localhost:9000
+      - "9000:80"
+    volumes:
+      - ./backend:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - health_net
+
+# -----------------------------------------------------------------------------
+# Rede isolada para os serviços conversarem por nome (db, app, web).
+# -----------------------------------------------------------------------------
+networks:
+  health_net:
+    driver: bridge
+
+# -----------------------------------------------------------------------------
+# Volume nomeado para persistência do PostgreSQL.
+# -----------------------------------------------------------------------------
+volumes:
+  db_data:
+    driver: local

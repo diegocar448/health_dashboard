@@ -1,0 +1,20 @@
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Dependências
+node_modules/
+
+# Ambiente / segredos
+.env
+.env.local
+
+# Nativo
+/ios
+/android
+
+# Cache / SO
+*.log
+.DS_Store

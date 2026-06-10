@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Health Dashboard",
+    "slug": "health-dashboard-mvp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "healthdashboard",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.diego.cardoso.healthdashboardmvp",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0F766E"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "comment": "A URL da API é lida de EXPO_PUBLIC_API_URL (ver .env.example).",
+      "eas": {
+        "projectId": "b849bd59-6a6b-4858-971d-cdb4e5b1fbd9"
+      }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#0F766E"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+# Reduz o contexto de build (a imagem só precisa de docker/).
+.git
+.claude
+docs
+tools
+mobile
+backend/vendor
+backend/node_modules
+backend/storage/logs/*
+**/.env

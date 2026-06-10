@@ -1,0 +1,31 @@
+# Dependências
+/backend/vendor
+/mobile/node_modules
+
+# Ambiente / segredos (NUNCA versionar)
+.env
+/backend/.env
+/mobile/.env
+/mobile/.env.local
+
+# Build / cache
+/backend/storage/*.key
+/backend/storage/logs/*
+/backend/storage/framework/cache/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/views/*
+/backend/bootstrap/cache/*
+/mobile/.expo/
+/mobile/dist/
+/mobile/web-build/
+/mobile/expo-env.d.ts
+
+# Claude Code — config local de sessão (sem segredos, mas específico da máquina)
+/.claude/settings.local.json
+
+# SO / editor
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+*.swo
