@@ -42,8 +42,16 @@ export function Card({
   children: ReactNode;
   style?: object;
 }) {
+  const { theme } = useTheme();
   return (
-    <PaperCard style={[{ borderRadius: 16 }, style]} mode="elevated">
+    // backgroundColor explícito = theme.colors.card: anula o "surface tint" de
+    // elevação do Paper (que, no tema escuro, clareava o fundo). Sem isso, o
+    // fundo real do card não bate com o notch do label dos TextInput outlined,
+    // e a borda "risca" o label ("Horas de sono", "Glicose"…).
+    <PaperCard
+      style={[{ borderRadius: 16, backgroundColor: theme.colors.card }, style]}
+      mode="elevated"
+    >
       <PaperCard.Content style={{ gap: 12, paddingTop: 20 }}>{children}</PaperCard.Content>
     </PaperCard>
   );
@@ -95,10 +103,22 @@ export function TextField({
 }) {
   const { theme } = useTheme();
   return (
-    <View>
+    <View style={{ gap: 6 }}>
+      {/*
+        Label como texto FIXO acima do campo, em vez do label flutuante do Paper.
+        O label flutuante do TextInput outlined depende de um "notch" (recorte na
+        borda) que não é renderizado corretamente no React Native 0.85
+        (New Architecture/Fabric) — a borda superior acaba "riscando" o texto do
+        label. Tirando o label flutuante, o bug desaparece e o visual fica limpo.
+      */}
+      <Text
+        variant="bodySmall"
+        style={{ color: error ? theme.colors.danger : theme.colors.muted, fontWeight: '600' }}
+      >
+        {label}
+      </Text>
       <TextInput
         mode="outlined"
-        label={label}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -106,13 +126,9 @@ export function TextField({
         secureTextEntry={secureTextEntry}
         autoCapitalize={autoCapitalize}
         error={!!error}
-        // O "notch" do label (modo outlined) usa a cor de fundo do input para
-        // cortar a borda. Igualando à cor do Card, o label deixa de ser
-        // "riscado" pela borda — visível sobretudo no tema escuro.
-        style={{ backgroundColor: theme.colors.card }}
       />
       {error ? (
-        <HelperText type="error" visible={!!error}>
+        <HelperText type="error" visible={!!error} style={{ paddingHorizontal: 0 }}>
           {error}
         </HelperText>
       ) : null}

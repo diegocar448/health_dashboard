@@ -4,6 +4,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Button, Card, Screen, TextField } from '@/components/ui';
 import { useAuth } from '@/auth/AuthContext';
 import { ApiError } from '@/api/client';
@@ -40,7 +41,12 @@ export function LoginScreen() {
   return (
     <Screen>
       <View style={{ alignItems: 'center', gap: 4, marginTop: theme.spacing(4) }}>
-        <Text style={{ fontSize: 56 }}>🫀</Text>
+        {/*
+          Ícone VETORIAL em vez do emoji 🫀: emojis grandes em <Text> são
+          cortados no Android (o glifo excede o lineHeight e varia por aparelho).
+          O vetorial escala sem cortar e segue a cor da marca.
+        */}
+        <MaterialCommunityIcons name="heart-pulse" size={72} color={theme.colors.primary} />
         <Text variant="headlineMedium" style={{ fontWeight: '600' }}>
           Health Dashboard
         </Text>

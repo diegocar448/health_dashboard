@@ -29,3 +29,7 @@ Thumbs.db
 *.log
 *.swp
 *.swo
+
+# Binários de build (distribuir via GitHub Releases, não versionar)
+*.apk
+*.aab
